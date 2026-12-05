@@ -80,7 +80,7 @@ v3SkipToApril=function(){
 };
 function v4AuthMessage(){return (U.authError?'<div class="note danger">'+esc(U.authError)+'</div>':'')+(U.recoveryInfo?'<div class="note success">'+esc(U.recoveryInfo)+'</div>':'');}
 function v4ForgotView(){
- APP.innerHTML='<div class="authwrap"><div class="auth"><div class="logo">🎭</div><h1>Recuperar contraseña</h1><p class="muted">Ingresá el correo privado asociado a tu cuenta de Carnaval Uruguay. Te enviaremos un enlace de recuperación si está registrado.</p>'+v4AuthMessage()+'<form id="v4-forgot-form"><div class="field"><label>Correo electrónico</label><input name="email" type="email" autocomplete="email" required></div><button class="btn" style="width:100%" '+(U.authBusy?'disabled':'')+'>'+(U.authBusy?'Enviando…':'Enviar enlace')+'</button></form><button class="btn alt" style="margin-top:12px;width:100%" data-act="v4-back-login">Volver a ingresar</button></div></div>';
+ APP.innerHTML='<div class="authwrap"><div class="auth"><div class="logo">🎭</div><h1>Recuperar contraseña</h1><p class="muted">Pedí un código de recuperación al correo privado asociado a tu cuenta de Carnaval Uruguay. Si recibís un enlace, también podés usarlo.</p>'+v4AuthMessage()+'<form id="v4-forgot-form"><div class="field"><label>Correo electrónico</label><input name="email" type="email" autocomplete="email" value="'+esc(U.recoveryEmail||'')+'" required></div><button class="btn" style="width:100%" '+(U.authBusy?'disabled':'')+'>'+(U.authBusy?'Procesando…':'Enviar correo de recuperación')+'</button></form><div class="card" style="margin-top:14px"><h3>¿Ya recibiste el código?</h3><form id="v4-otp-form"><div class="field"><label>Correo electrónico</label><input name="email" type="email" autocomplete="email" value="'+esc(U.recoveryEmail||'')+'" required></div><div class="field"><label>Código de 6 dígitos</label><input name="token" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></div><button class="btn" style="width:100%" '+(U.authBusy?'disabled':'')+'>Verificar código</button></form></div><button class="btn alt" style="margin-top:12px;width:100%" data-act="v4-back-login">Volver a ingresar</button></div></div>';
 }
 function v4RecoveryView(){
  APP.innerHTML='<div class="authwrap"><div class="auth"><div class="logo">🎭</div><h1>Elegí tu nueva contraseña</h1><p class="muted">Tu cuenta y tu partida se conservan.</p>'+v4AuthMessage()+'<form id="v4-recovery-form"><div class="field"><label>Nueva contraseña (mínimo 8 caracteres)</label><input name="password" type="password" minlength="8" autocomplete="new-password" required></div><div class="field"><label>Repetir contraseña</label><input name="repeat" type="password" minlength="8" autocomplete="new-password" required></div><button class="btn" style="width:100%" '+(U.authBusy?'disabled':'')+'>Guardar contraseña</button></form><button class="btn alt" style="margin-top:12px" data-act="v4-back-login">Cancelar</button></div></div>';
@@ -89,14 +89,27 @@ async function v4ExitRecovery(){
  U.authMode='login';U.authError='';U.recoveryInfo='';await sb.auth.signOut({scope:'local'});session=null;S=null;render();
 }
 APP.addEventListener('submit',async function(ev){
- const f=ev.target;if(f.id!=='v4-forgot-form'&&f.id!=='v4-recovery-form')return;
+ const f=ev.target;if(!['v4-forgot-form','v4-recovery-form','v4-otp-form'].includes(f.id))return;
  ev.preventDefault();if(U.authBusy)return;const fd=new FormData(f);
  U.authError='';U.recoveryInfo='';
  if(f.id==='v4-forgot-form'){
-  U.authBusy=true;render();
-  try{const {error}=await sb.auth.resetPasswordForEmail(String(fd.get('email')||'').trim(),{redirectTo:'https://porg21.github.io/Carnaval-Uruguay/'});if(error)throw error;U.recoveryInfo='Si el correo está registrado, recibirás un enlace. Revisá también Spam o Correo no deseado.';}
+  U.recoveryEmail=String(fd.get('email')||'').trim();U.authBusy=true;render();
+  try{const {error}=await sb.auth.resetPasswordForEmail(String(fd.get('email')||'').trim(),{redirectTo:'https://porg21.github.io/Carnaval-Uruguay/'});if(error)throw error;U.recoveryInfo='Si el correo está registrado, recibirás las instrucciones de recuperación. Revisá también Spam o Correo no deseado.';}
   catch(e){U.authError='No se pudo solicitar el correo de recuperación. '+(e?.message||'Intentá nuevamente más tarde.');}
   finally{U.authBusy=false;render();}return;
+ }
+ if(f.id==='v4-otp-form'){
+  const email=String(fd.get('email')||'').trim(),token=String(fd.get('token')||'').trim();
+  U.recoveryEmail=email;
+  if(!email||!/^[0-9]{6}$/.test(token)){U.authError='Ingresá el correo y el código de seis dígitos.';render();return;}
+  U.authBusy=true;render();
+  try{
+   const {data,error}=await sb.auth.verifyOtp({email,token,type:'recovery'});
+   if(error||!data?.session)throw error||new Error('No se pudo verificar el código.');
+   session=data.session;S=null;profile=null;U.authMode='recovery';U.authError='';U.recoveryInfo='Código verificado. Elegí una nueva contraseña.';
+  }catch(e){U.authMode='forgot';U.authError='El código no es válido, venció o no se pudo verificar. Revisá el último correo o solicitá uno nuevo.';}
+  finally{U.authBusy=false;render();}
+  return;
  }
  const pass=String(fd.get('password')||''),repeat=String(fd.get('repeat')||'');
  if(pass.length<8||pass!==repeat){U.authError='Las contraseñas deben coincidir y tener al menos 8 caracteres.';render();return;}

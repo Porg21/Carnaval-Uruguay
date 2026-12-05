@@ -1,4 +1,5 @@
 const PATCHES = [
+  {v:'0.4.1',title:'Recuperación de contraseña mediante código',items:['Alternativa de recuperación mediante código de seis dígitos por correo electrónico, sin depender de enlaces de un solo uso.','Se mantienen cuentas, partidas y todas las novedades de v0.4. Requiere la plantilla de recuperación configurada para mostrar el código.']},
   {v:'0.4',title:'Festivales, festibailes, planificación y acceso',items:[
     'Recuperación de contraseña mediante correo electrónico y enlace seguro (sujeto a la configuración de correo de Supabase).',
     'Se mantienen las cuentas y las partidas v0.3; se actualizan automáticamente al formato v0.4.',
