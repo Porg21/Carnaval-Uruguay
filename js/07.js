@@ -1,6 +1,6 @@
 function authView(){
   const reg=U.authMode==='register';
-  APP.innerHTML=`<div class="authwrap"><div class="auth"><div class="logo">🎭</div><h1>Carnaval Uruguay</h1><p class="muted">Simulador de gestión del Carnaval uruguayo · v0.2</p>
+  APP.innerHTML=`<div class="authwrap"><div class="auth"><div class="logo">🎭</div><h1>Carnaval Uruguay</h1><p class="muted">Simulador de gestión del Carnaval uruguayo · v0.4</p>
   <div class="seg"><button data-act="auth-tab" data-mode="login" class="${!reg?'on':''}">Ingresar</button><button data-act="auth-tab" data-mode="register" class="${reg?'on':''}">Crear cuenta</button></div>
   ${U.authError?`<div class="note danger">${esc(U.authError)}</div>`:''}
   <form id="authForm">
@@ -9,7 +9,9 @@ function authView(){
     <div class="field"><label>Contraseña</label><input name="password" type="password" minlength="6" autocomplete="${reg?'new-password':'current-password'}" required></div>
     <button class="btn" style="width:100%;margin-top:8px" ${U.authBusy?'disabled':''}>${U.authBusy?'Procesando…':reg?'Crear cuenta':'Ingresar'}</button>
   </form>
-  <div class="note" style="margin-top:12px">Tu partida de v0.2 se guarda online y queda vinculada a esta cuenta. Las partidas locales de v0.1 no se importan.</div></div></div>`;
+  ${!reg?'<button class="btn alt" style="width:100%;margin-top:10px" data-act="v4-forgot">Olvidé mi contraseña</button>':''}
+  ${U.recoveryInfo?`<div class="note success">${esc(U.recoveryInfo)}</div>`:''}
+  <div class="note" style="margin-top:12px">Tu partida de v0.4 se guarda online y queda vinculada a esta cuenta. Las partidas locales de v0.1 no se importan.</div></div></div>`;
 }
 async function submitAuth(form){
   const fd=new FormData(form),username=String(fd.get('username')||'').trim(),password=String(fd.get('password')||''),email=String(fd.get('email')||'').trim();

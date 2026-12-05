@@ -11,6 +11,7 @@ v3ClubAction=function(action,button){
 advanceWeek=async function(){
  var events=currentWeekEvents(),rehearsals=events.filter(function(x){return x.type==='ensayo';});
  var festivals=events.filter(function(x){return x.type==='festival'||x.type==='tablado';});
+ var hosted=events.filter(x=>x.type==='ownFestival');
  if(S.admission?.eliminated&&!S.admission.choice&&S.cal.m>=8){
   U.modal='admission-results';render();return;
  }
@@ -25,8 +26,9 @@ advanceWeek=async function(){
  if(!rehearsals.length){
   if(!confirm('No programaste ensayos esta semana. ¿Querés avanzar igual? Podés ir a Calendario para organizarlos.')){U.view='Calendario';render();return;}
  }
+ if(!v4NextMonthWarning())return;
  var ledger=v3FinanceTotals(),estimatedIncome=festivals.reduce(function(n,e){return n+e.pay;},0);
- if(!confirm('Resumen semanal: '+rehearsals.length+' ensayo(s), '+festivals.length+' festival(es)/tablado(s), pagos por '+money(estimatedIncome)+', sueldos aproximados de '+money(ledger.total)+'. ¿Cerrar semana?'))return;
+ if(!confirm('Resumen semanal: '+rehearsals.length+' ensayo(s), '+(festivals.length+hosted.length)+' festival(es)/tablado(s), pagos de actuaciones invitadas por '+money(estimatedIncome)+', sueldos aproximados de '+money(ledger.total)+'. ¿Cerrar semana?')){render();return;}
  var year=S.year,month=monthNow(),week=S.cal.w;
  S.player.lastReports=rehearsals.map(processRehearsal);
  var focused=new Set(rehearsals.flatMap(function(r){return r.parts.filter(function(p){return p!=='Ensayo completo';});}));
@@ -37,13 +39,14 @@ advanceWeek=async function(){
  var sales=S.cal.m>=7?v3ClubEventRevenue(rehearsals):{income:0,cost:0,attendees:0,food:0,merch:0};
  var rent=festivals.reduce(function(n,e){return n+(Number(e.rent)||0);},0);
  var pending=S.player.pendingCosts||0;
- var paidCosts=ledger.total+sales.cost+rent;
- var income=activity+sales.income,expense=paidCosts+pending,net=income-expense;
+ var own=v4ResolveOwnWeek(hosted),maintenance=v4ClubMaintenance();
+ var paidCosts=ledger.total+sales.cost+rent+own.expenses+maintenance;
+ var income=activity+sales.income+own.income,expense=paidCosts+pending,net=income-expense;
  S.player.money+=income-paidCosts;playerSet().budget=S.player.money;
  S.player.lastFinance={income:Math.round(income),expenses:Math.round(expense),net:Math.round(net)};
- S.player.financeHistory.push({year:year,month:month,week:week,opening:Math.round(S.player.money-net),closing:Math.round(S.player.money),festivals:Math.round(activity),food:Math.round(sales.food),merch:Math.round(sales.merch),artists:ledger.artists,pros:ledger.pros,other:Math.round(sales.cost+rent+pending),income:Math.round(income),expenses:Math.round(expense),net:Math.round(net)});
+ S.player.financeHistory.push({v4:true,year:year,month:month,week:week,opening:Math.round(S.player.money-net),closing:Math.round(S.player.money),festivals:Math.round(activity+own.entry+own.bar),external:activity,entries:own.entry,bar:own.bar,food:Math.round(sales.food+own.food),merch:Math.round(sales.merch+own.merch),artists:ledger.artists,pros:ledger.pros,other:Math.round(sales.cost+rent+own.expenses+maintenance+pending),guestCosts:own.guests,orgCosts:own.organization,rentalCosts:rent+own.rent,supplyCosts:sales.cost+own.foodCost+own.barCost,capitalCosts:pending,maintenance,income:Math.round(income),expenses:Math.round(expense),net:Math.round(net)});
  S.player.pendingCosts=0;
- addNews('Semana cerrada: '+(net>=0?'+':'')+money(net)+' · '+rehearsals.length+' ensayos · '+festivals.length+' eventos.');
+ addNews('Semana cerrada: '+(net>=0?'+':'')+money(net)+' · '+rehearsals.length+' ensayos · '+(festivals.length+hosted.length)+' eventos.');
  passiveProfessionalProgress();
  if(S.cal.m===7)v3PerformAdmission();
  v3ContinueDepartures();
@@ -62,6 +65,8 @@ advanceWeek=async function(){
   else if(S.cal.m===9)notify('Competición','Comenzó enero. El nombre del espectáculo quedó fijado y ya podés ver estimaciones de rivales.');
   else if(S.cal.m===10)notify('Competición','Comenzó febrero. En esta versión los eventos son un prototipo; la simulación completa del Concurso Oficial llegará en una actualización posterior.');
  }
+ S.player.invitations.forEach(i=>{if(i.week<S.cal.globalWeek&&i.status==='aceptada')i.status='realizada';});
+ U.v4Week=S.cal.globalWeek;U.v4Month=S.cal.m;v4GenerateInvitations();
  U.view='Inicio';
  await cloudSave();render();
 };

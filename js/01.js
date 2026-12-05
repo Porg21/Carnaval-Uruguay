@@ -1,4 +1,17 @@
 const PATCHES = [
+  {v:'0.4',title:'Festivales, festibailes, planificación y acceso',items:[
+    'Recuperación de contraseña mediante correo electrónico y enlace seguro (sujeto a la configuración de correo de Supabase).',
+    'Se mantienen las cuentas y las partidas v0.3; se actualizan automáticamente al formato v0.4.',
+    'Club: organización de festivales y festibailes, de 4 a 8 conjuntos invitados, costos colaborativos y disponibilidad por fecha.',
+    'Festibaile con actuaciones y baile, barra de bebidas, costos extra y ventas registradas.',
+    'Alquiler de espacios de 150, 300 o 600 espectadores; capacidad mínima propia de prueba: 100 para festival y 150 para festibaile.',
+    'Calendario semanal, mensual y anual: planificar y editar eventos futuros hasta marzo, respetando los límites vigentes.',
+    'Ensayos repetidos por días de la semana durante varios meses, sin duplicar fechas ni superar los máximos.',
+    'Invitaciones recibidas de conjuntos de todas las categorías: aceptar o rechazar sin penalización ni afinidad.',
+    'Aviso al cerrar el mes si el siguiente no tiene actividades planificadas; permite ir al calendario o avanzar.',
+    'Resultados detallados por festival y finanzas con entradas, cantina, merchandising, barra, alquiler, invitados, insumos y mantenimiento.',
+    'El calendario conserva provisionalmente cuatro semanas por mes. El Concurso Oficial completo sigue pendiente.'
+  ]},
   {v:'0.3',title:'Club, finanzas, formaciones fijas y Prueba de Admisión',items:[
     'Partidas nuevas: se conserva la cuenta de usuario pero las partidas anteriores de v0.2 no se cargan.',
     'Formaciones titulares fijas por categoría: Murga 17, Parodistas 21, Humoristas 18, Revistas 26 y Lubolos 57.',

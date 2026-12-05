@@ -4,6 +4,9 @@ const APP = document.getElementById('app');
 const SUPA_URL = 'https://afgfbxfalvsjtvflmjzy.supabase.co';
 const SUPA_KEY = 'sb_publishable_rLV9T45TyuRYHY_A-7HNnQ_atzOzroL';
 const AUTH_URL = `${SUPA_URL}/functions/v1/auth-username`;
+const v4AuthHash=new URLSearchParams(window.location.hash.slice(1));
+const v4RecoveryHash=v4AuthHash.get('type')==='recovery';
+const v4RecoveryError=v4AuthHash.has('error')||v4AuthHash.has('error_code');
 const sb = window.supabase.createClient(SUPA_URL, SUPA_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
 });
