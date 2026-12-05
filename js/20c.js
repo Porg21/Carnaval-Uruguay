@@ -64,7 +64,8 @@ APP.addEventListener('input',function(ev){
 });
 APP.addEventListener('change',function(){if(U.modal==='v4-own')v4UpdateQuote();});
 function v4NextMonthWarning(){
- if(S.cal.w!==4||S.cal.m>=11)return true;
+ if(S.cal.w!==4)return true;
+ if(S.cal.m===11){if(confirm('Termina marzo. La próxima temporada empieza en abril y todavía no tiene actividades planificadas. ¿Comenzar la nueva temporada?'))return true;render();return false;}
  const next=S.cal.m+1,has=v4Month(next).some(w=>v4Plan(w).length);
  if(has)return true;
  if(confirm('Todavía no programaste actividades para '+MONTHS[next]+'. ¿Querés avanzar igual?'))return true;

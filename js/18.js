@@ -4,7 +4,7 @@ APP.addEventListener('change',e=>{
 });
 APP.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
-  if(a==='auth-tab'){U.authMode=b.dataset.mode;U.authError='';render();return;}
+  if(a==='auth-tab'){U.authMode=b.dataset.mode;U.authError='';U.recoveryInfo='';render();return;}
   if(a==='logout'){await sb.auth.signOut();return;}
   if(a==='setup-back'){U.setupStep=Math.max(0,U.setupStep-1);render();return;}
   if(a==='setup-next'){await nextSetup();return;}

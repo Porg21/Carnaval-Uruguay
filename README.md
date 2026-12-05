@@ -1,11 +1,14 @@
-# Carnaval Uruguay · v0.3 (pruebas)
+# Carnaval Uruguay · v0.4 (pruebas)
 
 [Probar el juego en GitHub Pages](https://porg21.github.io/Carnaval-Uruguay/)
 
-Versión de prueba con cuentas Supabase, partidas nuevas, cinco formaciones titulares fijas, suplentes, finanzas semanales, club ampliable, cantina, merchandising y utileros. Incluye el prototipo jugable de la Prueba de Admisión con sorteo de octubre, jornadas de noviembre, resultados alfabéticos y opción de continuar o pausar tras la eliminación.
+- Cuentas Supabase y actualización automática de partidas v0.3 a v0.4.
+- Recuperación de contraseña por email mediante Supabase Auth. La URL de retorno debe estar autorizada: https://porg21.github.io/Carnaval-Uruguay/ . El SMTP predeterminado de Supabase solo envía a integrantes autorizados del equipo; para cuentas públicas es necesario SMTP personalizado.
+- Calendario semanal, mensual y anual (cuatro semanas simuladas por mes), ensayos repetidos y reserva anticipada de fechas.
+- Club: organización de festivales y festibailes, 4–8 conjuntos invitados, alquiler de espacios, venta de entradas, cantina, merchandising y barra.
+- Invitaciones con aceptación o rechazo, sin afinidad. Finanzas con detalle de ingresos, costos y mantenimiento.
+- Formaciones fijas, mercado, profesionales, Prueba de Admisión y progreso de temporadas de la v0.3.
 
-Las cuentas de v0.2 se conservan. Las partidas antiguas no se cargan en v0.3 y se sobrescriben al crear una partida nueva.
+La competición completa de febrero (jurado, rondas, Liguilla, Fallos) y las fechas reales del calendario quedan pendientes. Valores económicos y aforos de la v0.4 son parámetros iniciales de prueba.
 
-**Alcance:** la simulación competitiva completa del Concurso Oficial de febrero (jurados, rondas, Liguilla y Fallos), tablados con calendario real y ciertos sistemas avanzados quedan para futuras versiones. Febrero y marzo son actualmente etapas de transición que permiten completar el ciclo anual y seguir desarrollando el conjunto.
-
-Código estático en GitHub Pages, guardado por cuenta en Supabase. No incluir claves secretas de servidor en el frontend.
+Código estático en GitHub Pages. El cliente usa exclusivamente una clave pública de Supabase; nunca se deben incluir secretos del servidor.

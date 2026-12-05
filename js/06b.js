@@ -7,7 +7,7 @@ async function loadUserData(){
  if(existing&&['0.3','0.4'].includes(existing.version)&&['0.3','0.4'].includes(existing.state?.version)){S=v4Init(existing.state);}
  else if(existing&&existing.version!=='0.2'){U.authError='La partida existente no es compatible. No se sobrescribirá.';await sb.auth.signOut({scope:'local'});session=null;S=null;U.authMode='login';render();return;}
  else S=null;
- cloudState=S?'Guardado':'Sin partida';render();
+ cloudState=S?'Guardado':'Sin partida';render();if(S)queueSave();
 }
 async function init(){
  APP.innerHTML='<div class="authwrap"><div class="auth"><div class="empty">Cargando Carnaval Uruguay…</div></div></div>';
