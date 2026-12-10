@@ -1,4 +1,5 @@
 const PATCHES = [
+  {v:'0.4.2',title:'Registro con correo opcional',items:['Creá una cuenta con usuario y contraseña, sin necesidad de registrar un correo electrónico.','El correo queda como dato opcional para recuperar el acceso. Las cuentas existentes y las partidas guardadas se mantienen.','La recuperación por correo continúa en pruebas; sin correo no existe recuperación automática.']},
   {v:'0.4.1',title:'Recuperación de contraseña mediante código',items:['Alternativa de recuperación mediante código de seis dígitos por correo electrónico, sin depender de enlaces de un solo uso.','Se mantienen cuentas, partidas y todas las novedades de v0.4. Requiere la plantilla de recuperación configurada para mostrar el código.']},
   {v:'0.4',title:'Festivales, festibailes, planificación y acceso',items:[
     'Recuperación de contraseña mediante correo electrónico y enlace seguro (sujeto a la configuración de correo de Supabase).',
